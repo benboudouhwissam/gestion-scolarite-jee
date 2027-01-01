@@ -8,8 +8,7 @@ public class TestDao {
 
 	public static void main(String[] args) {
 		DaoImp d= new DaoImp();
-		
-		//d.addStudent(new Student("wissam", "ben", Date.valueOf(LocalDate.of(1999, 8, 9))));
+
 		//d.addStudent(new Student("Wadie", "Alaoui", Date.valueOf(LocalDate.of(2003, 1, 25))));
 	    //d.addStudent(new Student("Sara", "Benani", Date.valueOf(LocalDate.of(2002, 5, 14))));
 	    //d.addStudent(new Student("Youssef", "Idrissi", Date.valueOf(LocalDate.of(2001, 11, 3))));
