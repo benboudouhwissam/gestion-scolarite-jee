@@ -1,0 +1,63 @@
+<%@ page pageEncoding="UTF-8" %>
+<style>
+  .feuille{max-width:794px;margin:auto;padding:44px;background:#fff;color:#111;border:1px solid #ccc;box-shadow:0 12px 36px #0003;font-family:'Times New Roman',serif}
+  .feuille .entete{display:flex;justify-content:space-between;border-bottom:3px double #111;padding-bottom:12px}
+  .feuille h2{text-align:center;font-size:1.6rem;font-weight:700;margin:22px 0}
+  .feuille table{width:100%;border-collapse:collapse;margin-bottom:18px}
+  .feuille th,.feuille td{border:1px solid #111;padding:7px 10px;color:#111}
+  .feuille th{background:#e9e9e9;text-align:center}
+  .feuille .c{text-align:center}
+  .feuille .signatures{display:flex;justify-content:space-between;margin-top:28px;min-height:110px}
+  @media print{
+    @page{size:A4;margin:12mm}
+    .feuille{max-width:none;border:0!important;box-shadow:none;padding:0}
+    .feuille *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+<form class="carte mb-3" method="get" action="admin#t4"><div class="row g-2">
+  <%= util.Ui.select("etat", "Tous les professeurs", request.getAttribute("profs")) %>
+  <div class="col-md-auto"><button class="btn btn-primary">Générer</button></div>
+</div></form>
+<% java.util.List<java.util.Map<?,?>> lignesPaie = new java.util.ArrayList<>();
+   for (Object ligne : (java.util.List<?>) request.getAttribute("profs")) {
+     java.util.Map<?,?> prof = (java.util.Map<?,?>) ligne;
+     String demande = request.getParameter("etat");
+     if (demande == null || demande.isEmpty() || prof.get("ID").toString().equals(demande)) lignesPaie.add(prof);
+   }
+   boolean seul = request.getParameter("etat") != null && !request.getParameter("etat").isEmpty() && lignesPaie.size() == 1;
+   java.time.LocalDate edition = java.time.LocalDate.now();
+   double cumulBrut = 0, cumulNet = 0; %>
+<div class="bulletin feuille">
+  <div class="entete">
+    <div><b style="font-size:1.3rem">CAMPUS</b><br>Service des ressources humaines</div>
+    <div class="text-end">Période<br><b><%= edition.format(java.time.format.DateTimeFormatter.ofPattern("MMMM yyyy", java.util.Locale.FRANCE)) %></b></div>
+  </div>
+  <h2>ÉTAT DE RÉMUNÉRATION</h2>
+  <% if (seul) { java.util.Map<?,?> un = lignesPaie.get(0); %>
+  <table>
+    <tr><td>Professeur : <b><%= util.Db.h(un.get("LABEL")) %></b></td><td>Matricule : <b><%= un.get("ID") %></b></td></tr>
+    <tr><td colspan="2">E-mail : <%= util.Db.h(un.get("EMAIL")) %></td></tr>
+  </table>
+  <% } %>
+  <table>
+    <tr><th>Professeur</th><th>Heures</th><th>Brut (DH)</th><th>Retenue (DH)</th><th>Net (DH)</th></tr>
+    <% for (java.util.Map<?,?> prof : lignesPaie) {
+         double brut = ((Number) prof.get("BRUT")).doubleValue();
+         double net = ((Number) prof.get("NET")).doubleValue();
+         cumulBrut += brut;
+         cumulNet += net; %>
+    <tr>
+      <td><%= util.Db.h(prof.get("LABEL")) %></td>
+      <td class="c"><%= prof.get("HEURES") %></td>
+      <td class="c"><%= String.format("%.2f", brut) %></td>
+      <td class="c"><%= String.format("%.2f", brut - net) %></td>
+      <td class="c"><%= String.format("%.2f", net) %></td>
+    </tr>
+    <% } %>
+    <tr><th colspan="2">Total</th><th><%= String.format("%.2f", cumulBrut) %></th><th><%= String.format("%.2f", cumulBrut - cumulNet) %></th><th><%= String.format("%.2f", cumulNet) %></th></tr>
+  </table>
+  <table><tr><td class="c">Net à payer<br><b style="font-size:1.4rem"><%= String.format("%.2f", cumulNet) %> DH</b></td></tr></table>
+  <p class="text-end">Fait à Rabat, le <%= edition.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")) %></p>
+  <div class="signatures"><div><%= seul ? "Signature du professeur" : "Service comptable" %></div><div>Cachet et signature de la direction</div></div>
+</div>
+<div class="text-center mt-3"><button type="button" class="btn btn-primary" onclick="window.print()">Imprimer l'état</button></div>

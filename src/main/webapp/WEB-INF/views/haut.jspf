@@ -1,0 +1,127 @@
+<%@ page pageEncoding="UTF-8" %>
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Campus</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+  :root{--a:#5b5cf0;--a2:#00b8a9;--carte:#ffffffcc;--carte2:#eef0fa;--bord:#dfe2f0;--bs-body-bg:#f6f7fd;--bs-body-color:#1d2033;--bs-body-font-family:'Manrope',sans-serif;--ressort:cubic-bezier(.2,1.3,.4,1)}
+  [data-bs-theme=dark]{--a:#8587ff;--a2:#2fe0cf;--carte:#161a2ecc;--carte2:#222742;--bord:#2c3252;--bs-body-bg:#0b0d1a;--bs-body-color:#d5d8ea;--bs-emphasis-color:#fff;--bs-secondary-color:#8d93b3;--bs-border-color:#2c3252}
+  body{min-height:100vh}
+  body::before,body::after{content:'';position:fixed;z-index:-1;width:45vmax;height:45vmax;border-radius:50%;filter:blur(90px);opacity:.22;animation:flotter 16s ease-in-out infinite alternate}
+  body::before{background:var(--a);top:-18vmax;right:-10vmax}
+  body::after{background:var(--a2);bottom:-22vmax;left:-8vmax;animation-delay:-8s}
+  h1{font-size:clamp(2rem,4vw,2.8rem);font-weight:800;letter-spacing:-.04em;margin:.5rem 0 1.4rem;animation:monter .6s var(--ressort) backwards}
+  h4,h6{font-weight:700}h6{margin-bottom:1rem}
+  .carte{position:relative;background:var(--carte);backdrop-filter:blur(14px);border:1px solid var(--bord);border-radius:20px;padding:1.4rem;box-shadow:0 10px 30px #1d20330d;transition:transform .3s var(--ressort),box-shadow .3s,border-color .3s;animation:monter .6s var(--ressort) backwards;background-image:radial-gradient(350px circle at var(--x,-500px) var(--y,-500px),#5b5cf01f,transparent 70%)}
+  .carte:hover{transform:translateY(-3px);border-color:var(--a);box-shadow:0 18px 40px #5b5cf026}
+  .carte+.carte{animation-delay:.08s}.col-md-6:nth-child(2) .carte{animation-delay:.08s}.col-md-6:nth-child(3) .carte{animation-delay:.16s}.col-md-6:nth-child(4) .carte{animation-delay:.24s}
+  .form-control,.form-select{border-radius:12px;padding:.7rem 1rem;background-color:var(--carte2);border:1px solid transparent;transition:.25s}
+  .form-control:focus,.form-select:focus{background-color:var(--carte2);border-color:var(--a);box-shadow:0 0 0 4px #5b5cf033;transform:translateY(-1px)}
+  .btn{border-radius:12px;font-weight:700;transition:transform .25s var(--ressort),box-shadow .25s}
+  .btn:hover{transform:translateY(-2px)}.btn:active{transform:scale(.94)}
+  .btn-primary,.btn-primary:hover,.btn-primary:active{border:0;color:#fff;padding:.7rem 1.4rem;background:linear-gradient(110deg,#5b5cf0,#8b5cf6,#00b8a9,#5b5cf0)!important;background-size:300% 100%!important;animation:couler 6s linear infinite}
+  .btn-primary:hover{box-shadow:0 10px 24px #5b5cf059}
+  .btn-outline-danger{border:0;border-radius:99px;background:#ef44441f;color:#ef4444}
+  .btn-group{background:var(--carte2);padding:4px;border-radius:14px}.btn-group .btn{border:0;border-radius:10px!important;color:inherit}
+  .btn-check:checked+.btn{background:var(--a)!important;color:#fff!important}
+  .nav-pills{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:4px;padding:8px;border-radius:18px;background:var(--carte);border:1px solid var(--bord)}
+  .nav-pills .nav-link{display:flex;align-items:center;gap:.75rem;white-space:nowrap;color:inherit;border-radius:12px;font-weight:600;transition:transform .25s var(--ressort),background .25s}
+  .nav-pills .nav-link:hover{background:var(--carte2);transform:translateX(4px)}
+  .nav-pills .nav-link.active{color:#fff;background:linear-gradient(120deg,#5b5cf0,#8b5cf6);box-shadow:0 10px 22px #5b5cf04d;animation:pop .4s var(--ressort)}
+  .nav-pills .ico{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;flex:none;transition:transform .35s var(--ressort)}
+  .nav-pills .ico svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .nav-link:hover .ico{transform:rotate(-12deg) scale(1.12)}
+  .tab-pane.active{animation:glisser .45s ease-out backwards}
+  .table{--bs-table-bg:transparent;vertical-align:middle;margin:0}
+  .table th{font-size:.82rem;font-weight:600;color:var(--bs-secondary-color)}
+  .table th,.table td{border-color:var(--bord);padding:.8rem .6rem}
+  .table tr{animation:glisser .4s ease-out backwards}
+  .table tr:nth-child(2){animation-delay:.05s}.table tr:nth-child(3){animation-delay:.1s}.table tr:nth-child(4){animation-delay:.15s}.table tr:nth-child(5){animation-delay:.2s}.table tr:nth-child(n+6){animation-delay:.25s}
+  .table tr:not(:first-child):hover>*{background:#5b5cf014}
+  .alert{border:1px solid var(--bord);border-left:4px solid var(--a);border-radius:14px;background:var(--carte);color:inherit;animation:glisser .5s backwards}
+  .alert-danger{border-left-color:#ef4444;animation:secouer .45s}
+  .visuel{border-radius:28px;padding:3rem;color:#fff;background:linear-gradient(130deg,#312e81,#5b5cf0,#00b8a9,#312e81);background-size:300% 300%;animation:couler 12s ease infinite}
+  .visuel h1{color:#fff}
+  .impression{display:none}
+  .outils{display:flex;justify-content:flex-end;align-items:center;gap:1rem}
+  .interrupteur{position:relative;width:54px;height:30px;border:0;border-radius:99px;background:var(--carte2)}
+  .interrupteur span{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#f59e0b;transition:.45s var(--ressort)}
+  [data-bs-theme=dark] .interrupteur span{transform:translateX(24px) rotate(360deg);background:#e5e7ff;box-shadow:inset -7px -4px 0 #8587ff}
+  .sortie{color:var(--a);text-decoration:none;font-weight:700}
+  @keyframes monter{from{opacity:0;transform:translateY(24px) scale(.97)}}
+  @keyframes glisser{from{opacity:0;transform:translateX(18px)}}
+  @keyframes pop{50%{transform:scale(1.05)}}
+  @keyframes couler{50%{background-position:100% 50%}}
+  @keyframes flotter{to{transform:translate(-8vmax,10vmax) scale(1.2)}}
+  @keyframes secouer{25%{transform:translateX(-10px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+  @media screen and (min-width:992px){
+    body.app{padding-left:270px}
+    .app .nav-pills{position:fixed;top:14px;bottom:14px;left:14px;width:242px;flex-direction:column;margin:0!important;padding:4.8rem .8rem .8rem;border-radius:24px;overflow-y:auto}
+    .app .nav-pills::before{content:'Campus';position:absolute;top:1.3rem;left:1.5rem;font-weight:800;font-size:1.6rem;color:var(--a)}
+    .app .nav-pills .nav-link{width:100%;text-align:left}
+  }
+  @media screen and (max-width:991px){
+    body.app{padding-bottom:95px}
+    .app .nav-pills{position:fixed;z-index:20;left:8px;right:8px;bottom:8px;margin:0!important}
+    .app .nav-pills li{flex:1 0 74px}.app .nav-pills .nav-link{width:100%;flex-direction:column;gap:.2rem;font-size:.66rem;padding:.3rem}
+  }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  @media print{*{animation:none!important;transition:none!important;transform:none!important;backdrop-filter:none!important}body::before,body::after,.outils{display:none}body{padding:0!important;background:#fff}main *{visibility:hidden}.bulletin,.bulletin *{visibility:visible;color:#000!important}.bulletin{position:absolute;inset:0 0 auto}.bulletin button{display:none}.impression{display:block}}
+  /* Icônes du menu : fines, rondes, sans carré coloré */
+  .nav-pills .ico{width:34px;height:34px;border-radius:50%;background:transparent!important;border:1.5px solid var(--bord)}
+  .nav-pills .ico svg{stroke:var(--a)}
+  .nav-pills .nav-link:hover .ico{border-color:var(--a);transform:scale(1.12)}
+  .nav-pills .nav-link.active .ico{background:#fff!important;border-color:#fff;box-shadow:none}
+  .nav-pills .nav-link.active .ico svg{stroke:#5b5cf0}
+  /* Bouton Accueil */
+  .outils>:not(#theme):not(.sortie){display:inline-flex;align-items:center;gap:.4rem;height:40px;padding:0 1.2rem;border-radius:99px;border:1px solid var(--bord);background:var(--carte);color:inherit;font-weight:700;font-size:.9rem;text-decoration:none;box-shadow:0 6px 18px #1d203314;transition:.3s var(--ressort)}
+  .outils>:not(#theme):not(.sortie):hover{color:#fff;border-color:transparent;background:linear-gradient(120deg,#5b5cf0,#8b5cf6);transform:translateX(-4px)}
+</style>
+<script>
+  // icônes colorées du menu, choisies selon le nom de l'onglet
+  document.addEventListener('DOMContentLoaded', () => {
+    const personne = '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>';
+    const livre = '<path d="M5 4h14v16H7a2 2 0 0 1-2-2zM5 17a2 2 0 0 1 2-2h12"/>';
+    const calendrier = '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>';
+    const bulle = '<path d="M4 5h16v11H9l-5 4z"/>';
+    const feuille = '<path d="M7 3h7l4 4v14H7zM10 12h5M10 16h5"/>';
+    const icones = {
+      'Étudiants': ['#007aff', personne], 'Professeurs': ['#5856d6', personne], 'Compte': ['#8e8e93', personne],
+      'Matières': ['#ff9500', livre], 'Absences': ['#ff3b30', calendrier], 'Mes absences': ['#ff3b30', calendrier],
+      'Salaires': ['#34c759', '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="3"/>'],
+      'Messages': ['#30b0c7', bulle], 'Statistiques': ['#af52de', '<path d="M5 20V11M12 20V4M19 20v-6"/>'],
+      'Bulletins': ['#ff2d55', feuille], 'Notes': ['#ff9500', feuille], 'Mes notes': ['#ff9500', feuille]
+    };
+    document.querySelectorAll('.nav-pills .nav-link').forEach(b => {
+      const [couleur, trace] = icones[b.textContent.trim()] || ['#8e8e93', livre];
+      b.insertAdjacentHTML('afterbegin', '<span class="ico" style="background:' + couleur + '"><svg viewBox="0 0 24 24">' + trace + '</svg></span>');
+      b.addEventListener('click', () => { document.body.classList.add('ouvert'); history.replaceState(null, '', b.dataset.bsTarget); });
+    });
+    // ouvrir directement l'espace indiqué dans l'adresse (après un envoi de formulaire)
+    if (location.hash) document.body.classList.add('ouvert');
+    const retour = document.querySelector('.retour');
+    if (retour) retour.onclick = () => {
+      document.body.classList.remove('ouvert');
+      history.replaceState(null, '', location.pathname);
+    };
+  });
+</script>
+<script>
+  // lumière qui suit la souris sur les cartes
+  document.addEventListener('pointermove', e => {
+    const c = e.target.closest('.carte');
+    if (!c) return;
+    const r = c.getBoundingClientRect();
+    c.style.setProperty('--x', (e.clientX - r.left) + 'px');
+    c.style.setProperty('--y', (e.clientY - r.top) + 'px');
+  });
+</script>
+</head><body class="<%= session.getAttribute("role") != null ? "app" : "" %>"><main class="container py-4">
+<div class="outils">
+<% if (session.getAttribute("role") != null) { %><button type="button" class="retour">&lsaquo; Accueil</button><% } %>
+<button id="theme" type="button" class="interrupteur" aria-label="Mode sombre" title="Mode sombre"><span></span></button>
+<% if (session.getAttribute("role") != null) { %><a class="sortie" href="logout">Se déconnecter</a><% } %>
+</div>
+<% if (session.getAttribute("erreur") != null) { %><div class="alert alert-danger mt-3"><%= session.getAttribute("erreur") %></div><% session.removeAttribute("erreur"); } %>
+<% if (request.getAttribute("annonces") != null) for (Object o : (java.util.List<?>) request.getAttribute("annonces")) { java.util.Map<?,?> an = (java.util.Map<?,?>) o; %>
+<div class="alert mt-2 mb-0"><b><%= util.Db.h(an.get("AUTEUR")) %></b> : <%= util.Db.h(an.get("TEXTE")) %></div><% } %>

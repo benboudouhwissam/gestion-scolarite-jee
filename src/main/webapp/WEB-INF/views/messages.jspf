@@ -1,0 +1,31 @@
+<%@ page pageEncoding="UTF-8" %>
+<style>
+  .fil{display:flex;flex-direction:column;gap:.6rem}
+  .bulle{max-width:75%;padding:.75rem 1rem;border-radius:20px;overflow-wrap:anywhere;animation:monter .4s backwards}
+  .bulle small{display:block;opacity:.7;font-size:.75rem}
+  .recu{align-self:flex-start;background:var(--carte2);border-bottom-left-radius:5px}
+  .envoye{align-self:flex-end;color:#fff;background:linear-gradient(120deg,#5b5cf0,#8b5cf6);border-bottom-right-radius:5px}
+  .attente{align-self:flex-end;font-size:.8rem;color:var(--bs-secondary-color)}
+</style>
+<% boolean estProf = "prof".equals(session.getAttribute("role"));
+   java.util.List<?> fils = (java.util.List<?>) request.getAttribute("messages");
+   if (fils.isEmpty()) { %><div class="carte mb-3 text-center text-secondary">Aucun message pour le moment.</div><% }
+   for (Object ligne : fils) { java.util.Map<?,?> msg = (java.util.Map<?,?>) ligne; %>
+<div class="carte mb-3">
+  <h6><%= util.Db.h(msg.get("ETUDIANT")) %> et Pr. <%= util.Db.h(msg.get("PROF")) %></h6>
+  <div class="fil">
+    <div class="bulle recu"><%= util.Db.h(msg.get("TEXTE")) %><small><%= util.Db.h(msg.get("ENVOYE")).replace('T', ' ') %></small></div>
+    <% if (msg.get("REPONSE") != null) { %>
+      <div class="bulle envoye"><%= util.Db.h(msg.get("REPONSE")) %><small>Réponse du professeur</small></div>
+    <% } else if (!estProf) { %><div class="attente">En attente de réponse</div><% } %>
+  </div>
+  <% if (estProf) { %>
+  <form method="post" class="d-flex gap-2 mt-3">
+    <input type="hidden" name="action" value="repondre">
+    <input type="hidden" name="id" value="<%= msg.get("ID") %>">
+    <input class="form-control" name="texte" required placeholder="<%= msg.get("REPONSE") == null ? "Votre réponse" : "Modifier la réponse" %>">
+    <button class="btn btn-primary">Répondre</button>
+  </form>
+  <% } %>
+</div>
+<% } %>

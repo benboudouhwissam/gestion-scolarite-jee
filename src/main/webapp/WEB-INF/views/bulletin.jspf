@@ -1,0 +1,65 @@
+<%@ page pageEncoding="UTF-8" %>
+<style>
+  .feuille{max-width:794px;margin:auto;padding:44px;background:#fff;color:#111;border:1px solid #ccc;box-shadow:0 12px 36px #0003;font-family:'Times New Roman',serif}
+  .feuille .entete{display:flex;justify-content:space-between;border-bottom:3px double #111;padding-bottom:12px}
+  .feuille h2{text-align:center;font-size:1.6rem;font-weight:700;margin:22px 0}
+  .feuille table{width:100%;border-collapse:collapse;margin-bottom:18px}
+  .feuille th,.feuille td{border:1px solid #111;padding:7px 10px;color:#111}
+  .feuille th{background:#e9e9e9;text-align:center}
+  .feuille .c{text-align:center}
+  .feuille .signatures{display:flex;justify-content:space-between;margin-top:28px;min-height:110px}
+  @media print{
+    @page{size:A4;margin:12mm}
+    .feuille{max-width:none;border:0!important;box-shadow:none;padding:0}
+    .feuille *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+<form class="carte mb-3" method="get" action="admin#t7"><div class="row g-2">
+  <%= util.Ui.select("bulletin", "Choisir un étudiant", request.getAttribute("etudiants")) %>
+  <div class="col-md-auto"><button class="btn btn-primary">Afficher</button></div>
+</div></form>
+<% if (request.getAttribute("eleve") != null) {
+     double generale = (Double) request.getAttribute("moyenne");
+     java.time.LocalDate jour = java.time.LocalDate.now();
+     int annee = jour.getMonthValue() >= 9 ? jour.getYear() : jour.getYear() - 1;
+     double sommeCoef = 0, sommePoints = 0; %>
+<div class="bulletin feuille">
+  <div class="entete">
+    <div><b style="font-size:1.3rem">CAMPUS</b><br>Service de la scolarité</div>
+    <div class="text-end">Année universitaire<br><b><%= annee %> / <%= annee + 1 %></b></div>
+  </div>
+  <h2>BULLETIN DE NOTES</h2>
+  <table>
+    <tr><td>Nom et prénom : <b><%= util.Db.h(request.getAttribute("eleve")) %></b></td>
+        <td>N° étudiant : <b><%= util.Db.h(request.getParameter("bulletin")) %></b></td></tr>
+  </table>
+  <table>
+    <tr><th>Matière</th><th>Coef.</th><th>Note / 20</th><th>Note × Coef.</th><th>Appréciation</th></tr>
+    <% for (Object ligne : (java.util.List<?>) request.getAttribute("bulletinNotes")) {
+         java.util.Map<?,?> mat = (java.util.Map<?,?>) ligne;
+         double coef = mat.get("COEF") == null ? 1 : ((Number) mat.get("COEF")).doubleValue();
+         double val = ((Number) mat.get("NOTE")).doubleValue();
+         sommeCoef += coef;
+         sommePoints += val * coef; %>
+    <tr>
+      <td><%= util.Db.h(mat.get("MATIERE")) %></td>
+      <td class="c"><%= String.format("%.0f", coef) %></td>
+      <td class="c"><%= String.format("%.2f", val) %></td>
+      <td class="c"><%= String.format("%.2f", val * coef) %></td>
+      <td><%= val >= 16 ? "Très bon travail" : val >= 14 ? "Bon travail" : val >= 12 ? "Assez bien" : val >= 10 ? "Passable" : "Insuffisant" %></td>
+    </tr>
+    <% } %>
+    <tr><th>Total</th><th><%= String.format("%.0f", sommeCoef) %></th><th></th><th><%= String.format("%.2f", sommePoints) %></th><th></th></tr>
+  </table>
+  <table>
+    <tr>
+      <td class="c">Moyenne générale<br><b style="font-size:1.4rem"><%= sommeCoef == 0 ? "-" : String.format("%.2f", generale) + " / 20" %></b></td>
+      <td class="c">Mention<br><b><%= sommeCoef == 0 ? "-" : generale >= 16 ? "Très bien" : generale >= 14 ? "Bien" : generale >= 12 ? "Assez bien" : generale >= 10 ? "Passable" : "Sans mention" %></b></td>
+      <td class="c">Décision<br><b><%= sommeCoef == 0 ? "Aucune note" : generale >= 10 ? "Validé" : "Non validé" %></b></td>
+    </tr>
+  </table>
+  <p class="text-end">Fait à Rabat, le <%= jour.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")) %></p>
+  <div class="signatures"><div>Signature de l'étudiant</div><div>Cachet et signature de la direction</div></div>
+</div>
+<div class="text-center mt-3"><button type="button" class="btn btn-primary" onclick="window.print()">Imprimer le bulletin</button></div>
+<% } %>

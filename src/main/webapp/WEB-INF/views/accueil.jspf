@@ -1,0 +1,152 @@
+<%@ page pageEncoding="UTF-8" %>
+<% if (session.getAttribute("role") != null) {
+     java.util.Map<String,Object> kpi = util.Db.query("select (select count(*) from STUDENTS) E, (select count(*) from PROFESSORS) P, (select count(*) from SUBJECTS) M, (select round(100*avg(m>=10),1) from (select avg(VALUE_GRADE) m from GRADES group by ID_STUDENT) t) R").get(0);
+     java.time.LocalDate auj = java.time.LocalDate.now();
+     int an = auj.getMonthValue() >= 9 ? auj.getYear() : auj.getYear() - 1;
+     String espace = "admin".equals(session.getAttribute("role")) ? "Espace administration" : "prof".equals(session.getAttribute("role")) ? "Espace professeur" : "Espace étudiant";
+%>
+<style>
+  .ac-barre{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;padding:.8rem 1.2rem}
+  .ac-logo{font-weight:800;font-size:1.4rem;color:var(--a)}
+  .ac-lien{border:0;background:none;color:inherit;font-weight:700;padding:.3rem .8rem}
+  .ac-lien:hover{color:var(--a)}
+  .ac-hero{display:grid;grid-template-columns:1.1fr 1fr;gap:2.5rem;align-items:center;padding:3.5rem 0}
+  .ac-badge{display:inline-block;padding:.3rem 1rem;margin-right:.7rem;border-radius:99px;background:#5b5cf01f;color:var(--a);font-weight:700;font-size:.85rem}
+  .ac-hero h2{font-size:clamp(2.2rem,4.6vw,3.6rem);font-weight:800;letter-spacing:-.04em;margin:1.2rem 0}
+  .ac-visuel{display:grid;place-items:center;min-height:340px;border-radius:28px;background:linear-gradient(130deg,#312e81,#5b5cf0 60%,#00b8a9)}
+  .ac-visuel div{display:grid;place-items:center;width:200px;height:200px;border-radius:50%;background:#ffffff1f;border:2px solid #ffffff66}
+  .ac-visuel svg{width:110px;height:110px;fill:none;stroke:#fff;stroke-width:1.2;stroke-linejoin:round;stroke-linecap:round}
+  .ac-titre{font-weight:800;font-size:2rem;margin:2.5rem 0 .2rem}
+  .ac-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1.2rem;margin-top:1.2rem}
+  .ac-grille .carte b.chiffre{display:block;font-size:2.6rem;font-weight:800;margin:1.4rem 0 .2rem}
+  .tuile{position:relative;text-align:left;color:inherit;min-height:190px}
+  .tuile::after{content:'↗';position:absolute;top:1.1rem;right:1.3rem;font-size:1.4rem;color:var(--bs-secondary-color)}
+  .tuile .ico{display:grid;place-items:center;width:52px;height:52px;margin-bottom:1.6rem;border-radius:14px;background:#5b5cf01f!important}
+  .tuile .ico svg{width:26px;height:26px;fill:none;stroke:var(--a);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .tuile b{display:block;font-size:1.3rem}
+  .ac-pied{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;margin-top:3rem;padding:1.5rem 0;border-top:1px solid var(--bord);color:var(--bs-secondary-color)}
+  @media (max-width:800px){.ac-hero{grid-template-columns:1fr}}
+  body.app.chez-soi{padding-left:0;padding-bottom:0}
+  body.chez-soi h1,.app.chez-soi .nav-pills{display:none}
+  .outils>:not(#theme):not(.sortie){display:none!important}
+  /* barre du haut */
+  .ac-barre.carte{position:sticky;top:10px;z-index:10;border-radius:99px;padding:.5rem .6rem .5rem 1rem;transform:none!important}
+  .ac-logo{display:flex;align-items:center;gap:.6rem;font-size:1.25rem;color:inherit}
+  .ac-logo i{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#5b5cf0,#8b5cf6)}
+  .ac-logo svg{width:23px;height:23px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .ac-liens{display:flex;padding:4px;border-radius:99px;background:var(--carte2)}
+  .ac-lien{border-radius:99px;padding:.45rem 1.1rem;transition:.2s}
+  .ac-lien:hover{background:var(--bs-body-bg);box-shadow:0 3px 10px #1d20331a}
+  .ac-actions{display:flex;align-items:center;gap:.8rem}
+  .ac-actions .btn{border-radius:99px}
+  .ac-actions .sortie{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#ef44441a;color:#ef4444;font-size:0}
+  .ac-actions .sortie::before{content:'⏻';font-size:1.2rem}
+  .ac-actions .sortie:hover{background:#ef4444;color:#fff}
+  body.chez-soi .outils{display:none}
+</style>
+<template id="modele-accueil">
+  <div class="carte ac-barre">
+    <span class="ac-logo"><i><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c3 2.5 9 2.5 12 0v-4.5"/></svg></i>Campus</span>
+    <div class="ac-liens"><button type="button" class="ac-lien" data-vers="haut">Accueil</button><button type="button" class="ac-lien" data-vers="chiffres">Chiffres clés</button><button type="button" class="ac-lien" data-vers="services">Services</button></div>
+    <div class="ac-actions"><button type="button" class="btn btn-primary ac-espace"><%= espace %></button></div>
+  </div>
+  <div class="ac-hero">
+    <div>
+      <span class="ac-badge">Année universitaire <%= an %>–<%= an + 1 %></span>
+      <span class="text-secondary"><%= auj.format(java.time.format.DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", java.util.Locale.FRANCE)) %></span>
+      <h2>Bienvenue sur Campus</h2>
+      <p class="fs-5 text-secondary">Notes, absences, matières et échanges réunis sur un seul portail. Consultez les chiffres clés et accédez à vos services.</p>
+      <div class="d-flex flex-wrap gap-2 mt-4">
+        <button type="button" class="btn btn-primary" data-vers="services">Explorer les services ↓</button>
+        <button type="button" class="btn btn-outline-secondary" data-vers="chiffres">Voir les chiffres clés</button>
+      </div>
+    </div>
+    <img src="<%= request.getContextPath() %>/IMAGES/campus2.jpg" alt="Notre campus" style="width:100%;height:380px;object-fit:cover;border-radius:28px">
+  </div>
+  <div class="ac-chiffres">
+    <h3 class="ac-titre">Le campus en chiffres</h3>
+    <p class="text-secondary">Données actuelles de la base de scolarité.</p>
+    <div class="ac-grille">
+      <div class="carte">Étudiants inscrits<b class="chiffre"><%= kpi.get("E") %></b><span class="text-secondary">Tous groupes confondus</span></div>
+      <div class="carte">Corps enseignant<b class="chiffre"><%= kpi.get("P") %></b><span class="text-secondary">Professeurs enregistrés</span></div>
+      <div class="carte">Taux de réussite<b class="chiffre"><%= kpi.get("R") == null ? "-" : kpi.get("R") + " %" %></b><span class="text-secondary">Étudiants notés ayant 10 ou plus</span></div>
+      <div class="carte">Matières actives<b class="chiffre"><%= kpi.get("M") %></b><span class="text-secondary">Matières enregistrées</span></div>
+    </div>
+  </div>
+  <div class="ac-services">
+    <h3 class="ac-titre">Services du campus</h3>
+    <p class="text-secondary">Accès direct à vos espaces de gestion.</p>
+    <div class="ac-grille tuiles"></div>
+  </div>
+  <div class="ac-pied"><b>Campus</b><span>Portail de scolarité · <%= auj.getYear() %></span></div>
+</template>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const menu = document.querySelector('.nav-pills');
+    const contenu = document.querySelector('.tab-content');
+    if (!menu || !contenu) return;
+
+    const textes = {
+      'Étudiants': 'Ajouter et modifier les étudiants', 'Professeurs': 'Liste et contacts des professeurs',
+      'Matières': 'Matières et heures', 'Absences': 'Suivre les absences', 'Mes absences': 'Consulter vos absences',
+      'Salaires': 'États de rémunération', 'Messages': 'Lire et répondre', 'Statistiques': 'Graphiques de la scolarité',
+      'Bulletins': 'Générer et imprimer', 'Notes': 'Déposer et modifier les notes', 'Mes notes': 'Vos résultats',
+      'Compte': 'Changer le mot de passe'
+    };
+    const sections = [...menu.querySelectorAll('.nav-link')];
+
+    menu.insertAdjacentHTML('afterbegin', '<li><button type="button" class="nav-link" data-bs-toggle="pill" data-bs-target="#accueil">'
+      + '<span class="ico"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></span>Accueil</button></li>');
+    contenu.insertAdjacentHTML('afterbegin', '<section class="tab-pane fade" id="accueil"></section>');
+    const page = contenu.querySelector('#accueil');
+    page.append(document.getElementById('modele-accueil').content.cloneNode(true));
+    const bouton = menu.querySelector('[data-bs-target="#accueil"]');
+    const grille = page.querySelector('.tuiles');
+    const afficher = s => { bootstrap.Tab.getOrCreateInstance(s).show(); window.scrollTo(0, 0); };
+
+    sections.forEach(s => {
+      const nom = s.textContent.trim();
+      const tuile = document.createElement('button');
+      tuile.type = 'button';
+      tuile.className = 'carte tuile';
+      const icone = s.querySelector('.ico');
+      if (icone) tuile.append(icone.cloneNode(true));
+      tuile.insertAdjacentHTML('beforeend', '<b></b><span class="text-secondary"></span>');
+      tuile.querySelector('b').textContent = nom;
+      tuile.querySelector('span.text-secondary').textContent = textes[nom] || '';
+      tuile.onclick = () => afficher(s);
+      grille.append(tuile);
+    });
+
+    page.querySelector('.ac-espace').onclick = () => afficher(sections[0]);
+    page.querySelectorAll('[data-vers]').forEach(b => b.onclick = () => {
+      const cible = page.querySelector('.ac-' + b.dataset.vers);
+      if (cible) cible.scrollIntoView({behavior: 'smooth'});
+      else window.scrollTo({top: 0, behavior: 'smooth'});
+    });
+
+    // le thème et la déconnexion passent dans la barre sur l'Accueil
+    const outils = document.querySelector('.outils');
+    const theme = document.getElementById('theme');
+    const sortie = outils.querySelector('.sortie');
+    if (sortie) sortie.title = 'Se déconnecter';
+    document.addEventListener('shown.bs.tab', e => {
+      const ici = e.target === bouton;
+      document.body.classList.toggle('chez-soi', ici);
+      const zone = ici ? page.querySelector('.ac-actions') : outils;
+      zone.prepend(...[theme, sortie].filter(Boolean));
+    });
+    const ouvrir = () => {
+      history.replaceState(null, '', location.pathname);
+      afficher(bouton);
+    };
+    document.addEventListener('click', e => {
+      const b = e.target.closest('button, a');
+      if (!b || b.classList.contains('tuile') || b.classList.contains('ac-lien') || !b.textContent.includes('Accueil')) return;
+      e.preventDefault();
+      ouvrir();
+    });
+    if (!location.hash) ouvrir();
+  });
+</script>
+<% } %>
